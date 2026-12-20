@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-orca-skin="yuse-jinran" data-orca-sin="lust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orca 桌面端皮肤预览 v2.1 · 《欲色浸染 · 七罪魔女圣堂版》</title>
+  <link rel="stylesheet" href="./theme.css">
+  <style>
+    :root {
+      --yuse-wallpaper-main: url("./assets/wallpaper-main.jpg");
+      --yuse-sidebar-wash: url("./assets/sidebar-wash.jpg");
+      --yuse-emblem-seal: url("./assets/emblem-seal.png");
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.65; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    aside { display: flex; flex-direction: column; padding: 18px 14px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+    .brand img { width: 32px; height: 32px; }
+    .brand-title { font-weight: 650; font-size: 15px; color: var(--yuse-ink); }
+    .brand-sub { font-size: 11px; color: var(--yuse-gold); letter-spacing: .06em; }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-item { padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; color: var(--yuse-ink-2); cursor: pointer; }
+    .nav-item.active { color: var(--yuse-ink); font-weight: 600; }
+    main { display: flex; flex-direction: column; min-width: 0; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; }
+    .pill { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--yuse-hairline-top); color: var(--yuse-gold); background: var(--yuse-accent-soft); }
+    .chat-container { flex: 1; padding: 28px 34px; display: flex; flex-direction: column; gap: 16px; max-width: 780px; width: 100%; margin: 0 auto 0 36px; }
+    .message { padding: 15px 19px; max-width: 82%; }
+    .message.user { align-self: flex-end; }
+    .message.assistant { align-self: flex-start; }
+    .composer { margin: 0 auto 26px 36px; max-width: 780px; width: calc(100% - 72px); display: flex; gap: 10px; padding: 12px; }
+    .composer textarea { flex: 1; resize: none; padding: 10px 12px; min-height: 46px; font: inherit; }
+    .composer button { padding: 0 22px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <img src="./assets/emblem-seal.png" alt="">
+        <div>
+          <div class="brand-title">Orca Desktop</div>
+          <div class="brand-sub">七席彩窗圣堂 · v2.1</div>
+        </div>
+      </div>
+      <div class="nav-list">
+        <div class="nav-item active">七席茶会 · 当前会话</div>
+        <div class="nav-item">世界书与角色档案</div>
+        <div class="nav-item">记忆锚点</div>
+        <div class="nav-item">皮肤与外观</div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <strong>《欲色浸染 · 七罪魔女圣堂版》v2.1</strong>
+        <span class="pill">三阶磨砂通透 × 七席彩窗</span>
+      </header>
+      <div class="chat-container">
+        <div class="message assistant" data-role="assistant">
+          右侧七座哥特尖拱彩窗各自映出一位意象级魔女的剪影与罪印色相——傲慢的金羽王冠、色欲的绯红玫瑰、暴怒的余烬火幕、贪婪的契约金链、暴食的深紫圣杯、嫉妒的幽绿迷雾、怠惰的弯月睡纱。左侧留出沉静暗场，让磨砂玻璃卡片与正文呼吸感更克制、耐看。
+        </div>
+        <div class="message user" data-role="user">
+          开箱即用：默认固定为色欲魔女（绯红玫瑰 × 暗金）罪印，无任何切换控件残留。
+        </div>
+      </div>
+      <div class="composer">
+        <textarea placeholder="聚焦此处体验三阶收实输入坞与罪印光晕……"></textarea>
+        <button type="submit">发送</button>
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

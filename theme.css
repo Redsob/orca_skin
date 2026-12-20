@@ -1,0 +1,465 @@
+/* ==========================================================================
+ * Orca Desktop Theme v2.1.0: 《欲色浸染 · 七罪魔女圣堂版》 (yuse-jinran)
+ * Style: Seven Conceptual Witches Cathedral × Modern Restrained Frosted Glass
+ * Route: Non-invasive CDP Injection (zero app.asar modification)
+ *
+ * v2.1 验收修订（2026-12-20，在 v2 已验证的 Orca 语义令牌/真实类名骨架上落地圣堂版）：
+ *   1. 七罪切换胶囊彻底移除：不再注入任何可见切换 DOM/CSS，默认罪印固定为色欲（lust）开箱即用。
+ *   2. 完整保留 v2 已验证的 Orca 语义令牌（--sidebar/--worktree-sidebar/--shell-frame/
+ *      --app-canvas/--tab-active/--panel-surface/--dialog-surface/--floating-surface 等），
+ *      浅色/深色主题下壁纸与磨砂均真生效。
+ *   3. 用真实类名（.app-shell-frame / [data-workspace-shell-content] / .pane-card /
+ *      .bg-chat-canvas / .bg-chat-pane / .bg-sidebar / .bg-worktree-sidebar /
+ *      .titlebar-left / .bg-shell-frame）替换 v2.1 草案里过宽的 [class*="..."] 扫描。
+ *   4. 侧栏只压最外层 .bg-worktree-sidebar，内层同名元素复位，避免 sidebar-wash
+ *      在滚动容器/吸顶头/小工具条上重复叠图。
+ *   5. body::after 纹章 z-index:60 + bottom:34px + right:74px（压在 #root 之上、让开状态栏）；
+ *      对比度修订 --yuse-ink-3: #bfaab4。
+ *   6. 素材压缩（wallpaper/sidebar-wash/emblem 合计 442 KB）并拆成 3 条独立变量规则注入。
+ * ========================================================================== */
+
+html[data-orca-skin="yuse-jinran"] {
+  /* —— 基础黑曜石与琉璃磨砂令牌 —— */
+  --yuse-obsidian: #0d080c;
+  --yuse-plum-deep: #160e15;
+
+  /* 默认罪印：色欲 (Lust) —— 绯红玫瑰 × 暗金 */
+  --yuse-accent: #d9486b;
+  --yuse-accent-deep: #8c203b;
+  --yuse-accent-soft: rgba(217, 72, 107, 0.18);
+  --yuse-accent-active: rgba(217, 72, 107, 0.28);
+  --yuse-accent-glow: rgba(217, 72, 107, 0.38);
+
+  --yuse-gold: #d4af6e;
+  --yuse-gold-soft: rgba(212, 175, 110, 0.22);
+  --yuse-gold-hairline: rgba(212, 175, 110, 0.18);
+
+  /* 现代磨砂玻璃层级（三档通透度 + 镜面高光顶边） */
+  --yuse-glass-bg: rgba(19, 12, 18, 0.40);
+  --yuse-glass-bg-strong: rgba(23, 14, 21, 0.56);
+  --yuse-glass-bg-soft: rgba(28, 17, 26, 0.28);
+  --yuse-glass-blur: blur(9px) saturate(165%) brightness(1.04);
+  --yuse-glass-blur-heavy: blur(11px) saturate(180%) brightness(1.05);
+  --yuse-glass-bevel: inset 0 1px 0 rgba(255, 236, 240, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+  --yuse-glass-border: rgba(255, 224, 232, 0.12);
+  --yuse-glass-shadow: 0 18px 46px rgba(5, 2, 7, 0.56), 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  /* 文本高对比度暖象牙色 */
+  --yuse-ink: #f5ece8;
+  --yuse-ink-2: #d6c4cb;
+  --yuse-ink-3: #bfaab4;
+
+  --yuse-radius-sm: 10px;
+  --yuse-radius-md: 14px;
+  --yuse-radius-lg: 18px;
+  --yuse-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 极细微磨砂玻璃颗粒（内联 SVG，消除暗部色带） */
+  --yuse-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+
+  /* —— 兼容主流 Electron/React/Tailwind/Radix 暗色变量 —— */
+  --background: var(--yuse-obsidian);
+  --foreground: var(--yuse-ink);
+  --card: var(--yuse-glass-bg);
+  --card-foreground: var(--yuse-ink);
+  --popover: var(--yuse-glass-bg-strong);
+  --popover-foreground: var(--yuse-ink);
+  --primary: var(--yuse-accent);
+  --primary-foreground: #fff7f9;
+  --secondary: rgba(38, 24, 35, 0.62);
+  --secondary-foreground: var(--yuse-ink-2);
+  --muted: rgba(27, 17, 25, 0.52);
+  --muted-foreground: var(--yuse-ink-3);
+  --accent: var(--yuse-accent-deep);
+  --accent-foreground: var(--yuse-ink);
+  --border: var(--yuse-glass-border);
+  --input: rgba(212, 175, 110, 0.24);
+  --ring: var(--yuse-accent);
+
+  /* —— Orca 语义令牌补齐（v1 实测必需：Orca 的 --sidebar/--worktree-sidebar/--shell-frame
+        等在浅/深主题各写一份，不补齐则浅色主题下主区/状态栏实色盖死壁纸、字色撞色） —— */
+  --sidebar: rgba(23, 16, 23, 0.42);
+  --sidebar-foreground: var(--yuse-ink);
+  --sidebar-primary: var(--yuse-accent);
+  --sidebar-primary-foreground: #fff7f9;
+  --sidebar-accent: var(--yuse-accent-active);
+  --sidebar-accent-foreground: var(--yuse-ink);
+  --sidebar-border: var(--yuse-gold-hairline);
+  --sidebar-ring: var(--yuse-accent);
+  --worktree-sidebar: rgba(23, 16, 23, 0.42);
+  --worktree-sidebar-foreground: var(--yuse-ink);
+  --worktree-sidebar-accent: var(--yuse-accent-active);
+  --worktree-sidebar-accent-foreground: var(--yuse-ink);
+  --worktree-sidebar-border: var(--yuse-gold-hairline);
+  --worktree-sidebar-ring: var(--yuse-accent);
+  --shell-frame: rgba(18, 12, 17, 0.60);
+  --app-canvas: transparent;
+  --tab-active-base: #1b1218;
+  --tab-active: var(--yuse-accent-active);
+  --tab-inactive-foreground: var(--yuse-ink-2);
+  --panel-surface: rgba(23, 14, 21, 0.58);
+  --dialog-surface: rgba(27, 18, 24, 0.88);
+  --floating-surface: rgba(24, 16, 22, 0.68);
+  --editor-surface: #1b1218;
+  --destructive: #cf4b64;
+  --brand-mark-foreground: var(--yuse-ink);
+  --chat-canvas-mix: 0%;
+
+  color-scheme: dark;
+}
+
+/* —— 七大罪实时色相折射切换（由悬浮七罪徽章栏或 data-orca-sin 驱动） —— */
+html[data-orca-skin="yuse-jinran"][data-orca-sin="pride"] {
+  --yuse-accent: #e2b659;
+  --yuse-accent-deep: #8f631e;
+  --yuse-accent-soft: rgba(226, 182, 89, 0.18);
+  --yuse-accent-active: rgba(226, 182, 89, 0.28);
+  --yuse-accent-glow: rgba(226, 182, 89, 0.40);
+  --yuse-gold: #f0d28a;
+}
+html[data-orca-skin="yuse-jinran"][data-orca-sin="wrath"] {
+  --yuse-accent: #e04c38;
+  --yuse-accent-deep: #8e2116;
+  --yuse-accent-soft: rgba(224, 76, 56, 0.18);
+  --yuse-accent-active: rgba(224, 76, 56, 0.30);
+  --yuse-accent-glow: rgba(224, 76, 56, 0.42);
+  --yuse-gold: #df9b55;
+}
+html[data-orca-skin="yuse-jinran"][data-orca-sin="greed"] {
+  --yuse-accent: #cfa044;
+  --yuse-accent-deep: #785517;
+  --yuse-accent-soft: rgba(207, 160, 68, 0.18);
+  --yuse-accent-active: rgba(207, 160, 68, 0.28);
+  --yuse-accent-glow: rgba(207, 160, 68, 0.38);
+  --yuse-gold: #e7c778;
+}
+html[data-orca-skin="yuse-jinran"][data-orca-sin="gluttony"] {
+  --yuse-accent: #b83d72;
+  --yuse-accent-deep: #6b1a40;
+  --yuse-accent-soft: rgba(184, 61, 114, 0.19);
+  --yuse-accent-active: rgba(184, 61, 114, 0.30);
+  --yuse-accent-glow: rgba(184, 61, 114, 0.40);
+  --yuse-gold: #d59db6;
+}
+html[data-orca-skin="yuse-jinran"][data-orca-sin="envy"] {
+  --yuse-accent: #38a889;
+  --yuse-accent-deep: #1b6350;
+  --yuse-accent-soft: rgba(56, 168, 137, 0.18);
+  --yuse-accent-active: rgba(56, 168, 137, 0.28);
+  --yuse-accent-glow: rgba(56, 168, 137, 0.38);
+  --yuse-gold: #c9ba82;
+}
+html[data-orca-skin="yuse-jinran"][data-orca-sin="sloth"] {
+  --yuse-accent: #8772df;
+  --yuse-accent-deep: #46358c;
+  --yuse-accent-soft: rgba(135, 114, 223, 0.19);
+  --yuse-accent-active: rgba(135, 114, 223, 0.30);
+  --yuse-accent-glow: rgba(135, 114, 223, 0.40);
+  --yuse-gold: #c8c6ea;
+}
+
+@keyframes yuse-aura-breathe {
+  0%, 100% { opacity: 0.94; }
+  50% { opacity: 1; }
+}
+
+/* —— 底层七席彩窗圣堂壁纸 + 左侧暗场保护（保证磨砂层后仍有彩窗透光） —— */
+html[data-orca-skin="yuse-jinran"],
+html[data-orca-skin="yuse-jinran"] body {
+  background-color: var(--yuse-obsidian) !important;
+  color: var(--yuse-ink) !important;
+  position: relative;
+}
+
+html[data-orca-skin="yuse-jinran"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(13, 8, 12, 0.52) 0%, rgba(13, 8, 12, 0.26) 48%, rgba(13, 8, 12, 0.04) 100%),
+    radial-gradient(circle at 82% 36%, var(--yuse-accent-soft) 0%, transparent 48%),
+    var(--yuse-wallpaper-main, none);
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  animation: yuse-aura-breathe 14s ease-in-out infinite;
+}
+
+/* 右下角暗金七罪星盘印记（压在 #root 之上才可见；让开状态栏） */
+html[data-orca-skin="yuse-jinran"] body::after {
+  content: "";
+  position: fixed;
+  right: 74px;
+  bottom: 34px;
+  width: 66px;
+  height: 66px;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--yuse-emblem-seal, none);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.26;
+  filter: drop-shadow(0 0 16px var(--yuse-accent-glow));
+}
+
+html[data-orca-skin="yuse-jinran"] body > #root,
+html[data-orca-skin="yuse-jinran"] body > #app,
+html[data-orca-skin="yuse-jinran"] body > main,
+html[data-orca-skin="yuse-jinran"] body > .app {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+}
+
+/* —— 侧边栏：现代重磨砂玻璃 × 底部七席彩窗 ——
+   只压最外层真实容器（.bg-sidebar / .bg-worktree-sidebar / aside / [data-sidebar]），
+   绝不用 [class*="sidebar"] 一把扫掉内层滚动容器与吸顶头。 —— */
+html[data-orca-skin="yuse-jinran"] aside,
+html[data-orca-skin="yuse-jinran"] .bg-sidebar,
+html[data-orca-skin="yuse-jinran"] .bg-worktree-sidebar,
+html[data-orca-skin="yuse-jinran"] .right-sidebar-activity-strip,
+html[data-orca-skin="yuse-jinran"] [data-sidebar] {
+  background-color: rgba(15, 9, 14, 0.36) !important;
+  background-image:
+    var(--yuse-noise),
+    linear-gradient(180deg, rgba(16, 10, 15, 0.56) 0%, rgba(20, 12, 19, 0.36) 62%, rgba(28, 13, 22, 0.20) 100%),
+    var(--yuse-sidebar-wash, none) !important;
+  background-size: 120px 120px, cover, cover !important;
+  background-position: top left, center, bottom center !important;
+  background-repeat: repeat, no-repeat, no-repeat !important;
+  backdrop-filter: var(--yuse-glass-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur-heavy) !important;
+  border-right: 1px solid var(--yuse-gold-hairline) !important;
+  box-shadow: inset -1px 0 0 rgba(255, 232, 238, 0.06), 8px 0 32px rgba(5, 2, 7, 0.42);
+}
+
+/* 左侧 40px 活动栏（nav.bg-worktree-sidebar）只有图标，别铺整张彩窗图，只留磨砂底 + 颗粒 */
+html[data-orca-skin="yuse-jinran"] nav.bg-worktree-sidebar {
+  background-image:
+    var(--yuse-noise),
+    linear-gradient(180deg, rgba(16, 10, 15, 0.50) 0%, rgba(22, 13, 19, 0.32) 100%) !important;
+  background-size: 120px 120px, cover !important;
+}
+
+/* 内层同名 .bg-worktree-sidebar（吸顶头 / 小工具条 / 滚动容器）复位，避免重复叠图叠暗 */
+html[data-orca-skin="yuse-jinran"] .bg-worktree-sidebar .bg-worktree-sidebar {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* —— 顶栏：无框悬浮磨砂条 + 暗金细线 ——
+   只打真实顶栏容器：左侧 .titlebar-left + 主区标签栏顶条，不要把 .titlebar-logo / .titlebar-icon-button 一起刷上背景。 */
+html[data-orca-skin="yuse-jinran"] header,
+html[data-orca-skin="yuse-jinran"] .titlebar-left,
+html[data-orca-skin="yuse-jinran"] div.h-\(--app-header-height\)[class*="border-sidebar-border"] {
+  background-color: rgba(16, 10, 15, 0.38) !important;
+  background-image:
+    var(--yuse-noise),
+    linear-gradient(90deg, rgba(16, 10, 15, 0.50) 0%, rgba(26, 14, 22, 0.30) 50%, rgba(16, 10, 15, 0.50) 100%) !important;
+  background-size: 120px 120px, cover !important;
+  background-position: top left, center !important;
+  background-repeat: repeat, no-repeat !important;
+  backdrop-filter: var(--yuse-glass-blur) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur) !important;
+  border-bottom: 1px solid var(--yuse-gold-hairline) !important;
+  box-shadow: var(--yuse-glass-bevel), 0 8px 26px rgba(6, 2, 8, 0.34);
+}
+
+/* —— 主工作区透出魔女壁纸 ——
+   Orca 主区是 .app-shell-frame > [data-workspace-shell-content] > .pane-card-slot > .pane-card > .bg-chat-canvas，
+   其中 --background/--chat-canvas/--shell-frame 都是实色，必须逐层打透；否则壁纸铺不满。 —— */
+html[data-orca-skin="yuse-jinran"] main,
+html[data-orca-skin="yuse-jinran"] [class*="chat-container" i],
+html[data-orca-skin="yuse-jinran"] .app-shell-frame,
+html[data-orca-skin="yuse-jinran"] .app-layout,
+html[data-orca-skin="yuse-jinran"] .bg-app-canvas,
+html[data-orca-skin="yuse-jinran"] .tab-group-canvas,
+html[data-orca-skin="yuse-jinran"] [data-workspace-shell-content],
+html[data-orca-skin="yuse-jinran"] [data-workspace-shell-content]::before,
+html[data-orca-skin="yuse-jinran"] [data-tab-group-body-id] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 主窗格卡片：轻磨砂 + 轻模糊，让壁纸彩窗透得上来（同时保留 r20 磨砂质感） */
+html[data-orca-skin="yuse-jinran"] .pane-card {
+  background-color: rgba(16, 11, 15, 0.18) !important;
+  backdrop-filter: blur(3px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(150%) !important;
+  border-color: var(--yuse-gold-hairline) !important;
+  box-shadow: var(--yuse-glass-bevel) !important;
+}
+
+/* 内层画布保持透明，别把 0.52 再叠一遍成实色（.bg-chat-pane 是输入坞底色，也必须透） */
+html[data-orca-skin="yuse-jinran"] .pane-card-slot,
+html[data-orca-skin="yuse-jinran"] .bg-chat-canvas,
+html[data-orca-skin="yuse-jinran"] .bg-chat-pane,
+html[data-orca-skin="yuse-jinran"] .native-chat-appearance {
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+/* —— 现代悬浮磨砂玻璃卡片 / 弹层 / 菜单 / 面板（显式类名，避免 [class*="card"] 误伤） —— */
+html[data-orca-skin="yuse-jinran"] .bg-card,
+html[data-orca-skin="yuse-jinran"] .panel:not([class*="drag-handle" i]),
+html[data-orca-skin="yuse-jinran"] .bg-popover,
+html[data-orca-skin="yuse-jinran"] .bg-panel-surface,
+html[data-orca-skin="yuse-jinran"] .bg-dialog-surface,
+html[data-orca-skin="yuse-jinran"] .bg-floating-surface,
+html[data-orca-skin="yuse-jinran"] .bg-chat-composer-surface,
+html[data-orca-skin="yuse-jinran"] .orca-contextual-tour-panel,
+html[data-orca-skin="yuse-jinran"] .native-chat-composer-card,
+html[data-orca-skin="yuse-jinran"] [role="dialog"],
+html[data-orca-skin="yuse-jinran"] [role="menu"] {
+  background-color: var(--yuse-glass-bg) !important;
+  background-image:
+    var(--yuse-noise),
+    linear-gradient(155deg, rgba(255, 232, 238, 0.07) 0%, rgba(255, 255, 255, 0.01) 42%, rgba(0, 0, 0, 0.12) 100%) !important;
+  background-size: 120px 120px, cover !important;
+  backdrop-filter: var(--yuse-glass-blur) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur) !important;
+  border: 1px solid var(--yuse-glass-border) !important;
+  border-top-color: rgba(255, 232, 238, 0.22) !important;
+  border-radius: var(--yuse-radius-md);
+  box-shadow: var(--yuse-glass-bevel), var(--yuse-glass-shadow) !important;
+  transition: border-color 180ms var(--yuse-ease), box-shadow 220ms var(--yuse-ease), transform 180ms var(--yuse-ease);
+}
+
+/* —— 底部状态栏（.bg-shell-frame 吃 --shell-frame；浅色下原本是 #f5f5f5 实色） —— */
+html[data-orca-skin="yuse-jinran"] .bg-shell-frame {
+  background-color: rgba(18, 12, 17, 0.60) !important;
+  background-image: var(--yuse-noise), linear-gradient(180deg, rgba(22, 14, 20, 0.44), rgba(14, 9, 13, 0.62)) !important;
+  background-size: 120px 120px, cover !important;
+  backdrop-filter: var(--yuse-glass-blur) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur) !important;
+  border-color: var(--yuse-gold-hairline) !important;
+  color: var(--yuse-ink-2) !important;
+}
+
+/* —— 聊天气泡：琉璃质感 + 罪印折射光边 —— */
+html[data-orca-skin="yuse-jinran"] .bg-chat-user-surface,
+html[data-orca-skin="yuse-jinran"] [class*="message" i][class*="user" i],
+html[data-orca-skin="yuse-jinran"] [data-role="user"] {
+  background:
+    linear-gradient(135deg, var(--yuse-accent-active) 0%, rgba(44, 16, 29, 0.66) 100%) !important;
+  backdrop-filter: var(--yuse-glass-blur) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur) !important;
+  border: 1px solid color-mix(in srgb, var(--yuse-accent) 46%, rgba(255, 255, 255, 0.14)) !important;
+  border-top-color: rgba(255, 236, 242, 0.28) !important;
+  box-shadow: var(--yuse-glass-bevel), 0 10px 28px rgba(8, 3, 10, 0.42), 0 0 22px var(--yuse-accent-soft) !important;
+  color: var(--yuse-ink) !important;
+}
+
+html[data-orca-skin="yuse-jinran"] [class*="message" i][class*="assistant" i],
+html[data-orca-skin="yuse-jinran"] [data-role="assistant"] {
+  background: var(--yuse-glass-bg) !important;
+  background-image:
+    var(--yuse-noise),
+    linear-gradient(160deg, rgba(255, 235, 240, 0.06) 0%, rgba(16, 10, 15, 0.22) 100%) !important;
+  backdrop-filter: var(--yuse-glass-blur) !important;
+  -webkit-backdrop-filter: var(--yuse-glass-blur) !important;
+  border: 1px solid var(--yuse-gold-hairline) !important;
+  border-top-color: rgba(255, 236, 240, 0.18) !important;
+  box-shadow: var(--yuse-glass-bevel), 0 12px 32px rgba(5, 2, 8, 0.44) !important;
+  color: var(--yuse-ink) !important;
+}
+
+/* —— 输入框与悬浮输入坞：现代胶囊毛玻璃 + 罪印呼吸光晕 —— */
+html[data-orca-skin="yuse-jinran"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-orca-skin="yuse-jinran"] textarea,
+html[data-orca-skin="yuse-jinran"] select,
+html[data-orca-skin="yuse-jinran"] [contenteditable="true"] {
+  background-color: rgba(14, 9, 14, 0.60) !important;
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  color: var(--yuse-ink) !important;
+  border: 1px solid rgba(212, 175, 110, 0.24) !important;
+  border-radius: var(--yuse-radius-sm);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.42);
+  transition: border-color 180ms var(--yuse-ease), box-shadow 220ms var(--yuse-ease), background-color 180ms var(--yuse-ease);
+}
+
+html[data-orca-skin="yuse-jinran"] input:focus,
+html[data-orca-skin="yuse-jinran"] textarea:focus,
+html[data-orca-skin="yuse-jinran"] select:focus,
+html[data-orca-skin="yuse-jinran"] [contenteditable="true"]:focus {
+  outline: none !important;
+  background-color: rgba(18, 11, 17, 0.78) !important;
+  border-color: var(--yuse-accent) !important;
+  box-shadow: 0 0 0 2px var(--yuse-accent-glow), 0 0 24px var(--yuse-accent-soft), inset 0 1px 0 rgba(255, 236, 240, 0.14) !important;
+}
+
+html[data-orca-skin="yuse-jinran"] ::placeholder {
+  color: var(--yuse-ink-3) !important;
+}
+
+/* —— 主按钮与导航激活态（镜面微光 + 轻抬动效） —— */
+html[data-orca-skin="yuse-jinran"] button[class*="primary" i],
+html[data-orca-skin="yuse-jinran"] button[type="submit"],
+html[data-orca-skin="yuse-jinran"] [data-variant="primary"] {
+  background: linear-gradient(135deg, var(--yuse-accent) 0%, var(--yuse-accent-deep) 100%) !important;
+  color: #fff8fa !important;
+  border: 1px solid rgba(255, 232, 238, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 20px var(--yuse-accent-glow);
+  transition: transform 160ms var(--yuse-ease), box-shadow 180ms var(--yuse-ease), filter 160ms var(--yuse-ease);
+}
+
+html[data-orca-skin="yuse-jinran"] button[class*="primary" i]:hover,
+html[data-orca-skin="yuse-jinran"] button[type="submit"]:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px var(--yuse-accent-glow);
+}
+
+html[data-orca-skin="yuse-jinran"] [aria-selected="true"],
+html[data-orca-skin="yuse-jinran"] [aria-current="page"],
+html[data-orca-skin="yuse-jinran"] .active {
+  background: linear-gradient(90deg, var(--yuse-accent-active) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--yuse-accent) 44%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--yuse-gold), var(--yuse-glass-bevel);
+}
+
+/* —— 代码块、引用、链接与选区 —— */
+html[data-orca-skin="yuse-jinran"] pre,
+html[data-orca-skin="yuse-jinran"] code {
+  background-color: rgba(12, 7, 11, 0.78) !important;
+  border-color: var(--yuse-gold-hairline) !important;
+  color: #f4dde4;
+}
+
+html[data-orca-skin="yuse-jinran"] blockquote {
+  border-left: 3px solid var(--yuse-accent) !important;
+  background: var(--yuse-accent-soft) !important;
+  backdrop-filter: blur(6px);
+  color: var(--yuse-ink-2) !important;
+  border-radius: 0 var(--yuse-radius-sm) var(--yuse-radius-sm) 0;
+}
+
+html[data-orca-skin="yuse-jinran"] a { color: var(--yuse-gold); }
+html[data-orca-skin="yuse-jinran"] a:hover { color: #f0d7a3; }
+html[data-orca-skin="yuse-jinran"] ::selection {
+  background: var(--yuse-accent-glow);
+  color: #fff9fa;
+}
+
+/* —— 纤细琉璃滚动条 —— */
+html[data-orca-skin="yuse-jinran"] ::-webkit-scrollbar { width: 7px; height: 7px; }
+html[data-orca-skin="yuse-jinran"] ::-webkit-scrollbar-track { background: transparent; }
+html[data-orca-skin="yuse-jinran"] ::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 110, 0.24);
+  border-radius: 999px;
+}
+html[data-orca-skin="yuse-jinran"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--yuse-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-orca-skin="yuse-jinran"] body::before { animation: none; }
+}

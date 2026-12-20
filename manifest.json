@@ -1,0 +1,90 @@
+{
+  "id": "yuse-jinran",
+  "name": "欲色浸染 · 七罪魔女圣堂版",
+  "subtitle": "Seven Conceptual Witches Cathedral × Modern Restrained Frosted Glass for Orca Desktop",
+  "version": "2.6.0",
+  "injection": "cdp",
+  "entry": {
+    "injector": "inject.mjs",
+    "stylesheet": "theme.css",
+    "preview": "preview.html"
+  },
+  "defaultSin": "lust",
+  "witches": [
+    {
+      "id": "lust",
+      "label": "色欲",
+      "title": "色欲魔女",
+      "accent": "#d9486b",
+      "gold": "#d8b474"
+    },
+    {
+      "id": "pride",
+      "label": "傲慢",
+      "title": "傲慢魔女",
+      "accent": "#e2b659",
+      "gold": "#f0d28a"
+    },
+    {
+      "id": "wrath",
+      "label": "暴怒",
+      "title": "暴怒魔女",
+      "accent": "#e04c38",
+      "gold": "#df9b55"
+    },
+    {
+      "id": "greed",
+      "label": "贪婪",
+      "title": "贪婪魔女",
+      "accent": "#cfa044",
+      "gold": "#e7c778"
+    },
+    {
+      "id": "gluttony",
+      "label": "暴食",
+      "title": "暴食魔女",
+      "accent": "#b04892",
+      "gold": "#d7a6cc"
+    },
+    {
+      "id": "envy",
+      "label": "嫉妒",
+      "title": "嫉妒魔女",
+      "accent": "#38a889",
+      "gold": "#c9ba82"
+    },
+    {
+      "id": "sloth",
+      "label": "怠惰",
+      "title": "怠惰魔女",
+      "accent": "#6f7ee0",
+      "gold": "#c6ccf0"
+    }
+  ],
+  "assets": {
+    "wallpaperMain": "assets/wallpaper-main.jpg",
+    "sidebarWash": "assets/sidebar-wash.jpg",
+    "emblemSeal": "assets/emblem-seal.png"
+  },
+  "description": "七位魔族意象级魔女（七大罪）× 现代克制磨砂玻璃的 Orca 桌面端 CDP 主题皮肤：绯红暗殿写实壁纸、无框悬浮磨砂顶栏、开箱即用无切换 UI。",
+  "ui": {
+    "sinSwitcher": false
+  },
+  "cli": {
+    "port": "9336",
+    "target": "Orca",
+    "flags": [
+      "--port",
+      "--host",
+      "--target",
+      "--sin",
+      "--no-dock",
+      "--status",
+      "--watch",
+      "--remove",
+      "--verbose",
+      "--help"
+    ]
+  },
+  "license": "MIT"
+}
